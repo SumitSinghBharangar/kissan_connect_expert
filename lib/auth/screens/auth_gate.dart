@@ -5,7 +5,7 @@ import 'package:kissan_connect_expert/auth/screens/login_screen.dart';
 import 'package:kissan_connect_expert/screens/expert_inbox_screen.dart';
 
 class AuthGate extends StatelessWidget {
-  const AuthGate();
+  const AuthGate({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,15 +32,29 @@ class AuthGate extends StatelessWidget {
                 body: Center(child: CircularProgressIndicator()),
               );
             }
-            final role =
-                (docSnap.data?.data() as Map<String, dynamic>?)?['role'];
-            if (role != 'expert') {
-              FirebaseAuth.instance.signOut();
-              return const ExpertLoginScreen(
-                initialError:
-                    'Access denied. Only expert accounts can sign in.',
+
+            if (docSnap.hasError) {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => FirebaseAuth.instance.signOut(),
+              );
+              return ExpertLoginScreen(
+                initialError: 'Firestore error: ${docSnap.error}',
               );
             }
+
+            final data = docSnap.data?.data() as Map<String, dynamic>?;
+            final role = data?['role']?.toString().trim().toLowerCase();
+
+            if (role != 'expert') {
+              WidgetsBinding.instance.addPostFrameCallback(
+                (_) => FirebaseAuth.instance.signOut(),
+              );
+              return ExpertLoginScreen(
+                initialError:
+                    'Role is "${role ?? 'missing'}" for UID: ${user.uid}. Set role = "expert" in Firestore.',
+              );
+            }
+
             return const ExpertInboxScreen();
           },
         );

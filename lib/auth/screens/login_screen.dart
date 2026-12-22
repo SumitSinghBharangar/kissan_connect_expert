@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:kissan_connect_expert/auth/screens/exper_signup_screen.dart';
 
 class ExpertLoginScreen extends StatefulWidget {
   final String? initialError;
@@ -49,14 +50,18 @@ class _ExpertLoginScreenState extends State<ExpertLoginScreen> {
 
       if (role != 'expert') {
         await FirebaseAuth.instance.signOut();
+        if (!mounted) return;
         setState(() {
           _error = 'This account is not registered as an agricultural expert.';
         });
       }
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       setState(() => _error = e.message ?? 'Login failed');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -162,6 +167,24 @@ class _ExpertLoginScreenState extends State<ExpertLoginScreen> {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const ExpertSignupScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text(
+                    'New expert? Create an account',
+                    style: TextStyle(
+                      color: Color(0xFF2E7D32),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
