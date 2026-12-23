@@ -217,7 +217,7 @@ class _ExpertSignupScreenState extends State<ExpertSignupScreen> {
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                    ),
+                    ), 
                   ),
                 ),
                 const SizedBox(height: 22),
